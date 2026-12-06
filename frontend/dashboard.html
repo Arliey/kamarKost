@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard - KamarKost</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="nav" id="nav"></header>
+<main class="container" id="main"></main>
+<script src="app.js"></script>
+<script>
+const u = session.user;
+if(!u) location.href = 'auth.html';
+const badge = s => `<span class="badge ${['lunas','dikonfirmasi','selesai'].includes(s)?'':(s==='ditolak'?'bad':'warn')}">${esc(s)}</span>`;
+async function render(){
+  const [bookings, payments] = await Promise.all([api('/bookings'), api('/payments')]);
+  const payBy = Object.fromEntries(payments.map(p => [p.booking_id, p]));
+  let html = `<h2 style="margin-top:24px">Halo, ${esc(u.nama)}</h2><p class="muted">Peran: ${u.role==='owner'?'Pemilik kos':'Pencari kos'}</p>`;
+  if(u.role === 'owner'){
+    const kos = (await api('/kos')).filter(k => k.owner_id === u.id);
+    html += `<div class="panel"><div class="row" style="align-items:center"><h3>Kos Saya</h3><button class="btn sm" style="flex:0;white-space:nowrap" id="tambah">+ Tambah Kos</button></div>
+      <table><tr><th>Nama</th><th>Harga</th><th>Kamar</th><th></th></tr>${kos.map(k=>`<tr><td>${esc(k.nama)}</td><td>${rupiah(k.harga)}</td><td>${k.kamar_tersedia}</td>
+      <td><button class="btn sm outline" onclick="editKos(${k.id})">Ubah</button> <button class="btn sm danger" onclick="hapusKos(${k.id})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">Belum ada kos.</td></tr>'}</table></div>`;
+    html += `<div class="panel"><h3>Pemesanan Masuk</h3><table><tr><th>Kos</th><th>Penyewa</th><th>Durasi</th><th>Total</th><th>Status</th><th>Pembayaran</th></tr>
+      ${bookings.map(b=>{const p=payBy[b.id];return `<tr><td>${esc(b.kos_nama)}</td><td>${esc(b.penyewa)}</td><td>${b.durasi} bln</td><td>${rupiah(b.total)}</td>
+      <td>${badge(b.status)}<br><select onchange="setStatus(${b.id},this.value)">${['menunggu','dikonfirmasi','ditolak','selesai'].map(s=>`<option ${s===b.status?'selected':''}>${s}</option>`).join('')}</select></td>
+      <td>${p?badge(p.status_pembayaran)+`<br><button class="btn sm secondary" onclick="setPay(${p.id},'lunas')">Tandai lunas</button>`:'<span class="muted">belum ada</span>'}</td></tr>`}).join('')||'<tr><td colspan="6" class="muted">Belum ada pemesanan.</td></tr>'}</table></div>`;
+  } else {
+    html += `<div class="panel"><h3>Riwayat Booking</h3><table><tr><th>Kos</th><th>Mulai</th><th>Durasi</th><th>Total</th><th>Status</th><th>Pembayaran</th><th></th></tr>
+      ${bookings.map(b=>{const p=payBy[b.id];return `<tr><td>${esc(b.kos_nama)}</td><td>${esc(b.tanggal_sewa)}</td><td>${b.durasi} bln</td><td>${rupiah(b.total)}</td><td>${badge(b.status)}</td>
+      <td>${p?badge(p.status_pembayaran)+' <small class="muted">'+esc(p.metode_pembayaran)+'</small>':`<select id="m${b.id}"><option>Transfer</option><option>QRIS</option></select> <button class="btn sm secondary" onclick="bayar(${b.id})">Bayar</button>`}</td>
+      <td>${b.status==='menunggu'?`<button class="btn sm danger" onclick="batal(${b.id})">Batalkan</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="muted">Belum ada booking. <a href="index.html">Cari kos</a></td></tr>'}</table></div>
+      <div class="panel"><h3>Profil</h3><div class="row"><div><label>Nama</label><input id="pNama" value="${esc(u.nama)}"></div><div><label>Telepon</label><input id="pTelp" value="${esc(u.nomor_telepon)}"></div></div>
+      <button class="btn" style="margin-top:12px" id="simpanProfil">Simpan Profil</button> <button class="btn danger" style="margin-top:12px" id="hapusAkun">Hapus Akun</button></div>`;
+  }
+  main.innerHTML = html;
+  const t = document.getElementById('tambah'); if(t) t.onclick = () => formKos();
+  const sp = document.getElementById('simpanProfil'); if(sp) sp.onclick = async () => { try{ const n = await api('/users/me','PUT',{nama:pNama.value,nomor_telepon:pTelp.value}); session.set(session.token,n); toast('Profil disimpan'); renderNav(); }catch(e){toast(e.message)} };
+  const ha = document.getElementById('hapusAkun'); if(ha) ha.onclick = async () => { if(!confirm('Hapus akun?')) return; await api('/users/me','DELETE'); session.clear(); location.href='index.html'; };
+}
+const run = fn => async (...a) => { try{ await fn(...a); await render(); }catch(e){ toast(e.message); } };
+const bayar = run(id => api('/payments','POST',{booking_id:id,metode_pembayaran:document.getElementById('m'+id).value}).then(()=>toast('Pembayaran dikirim')));
+const batal = run(id => confirm('Batalkan booking?') && api('/bookings/'+id,'DELETE'));
+const setStatus = run((id,s) => api('/bookings/'+id,'PUT',{status:s}));
+const setPay = run((id,s) => api('/payments/'+id,'PUT',{status_pembayaran:s}));
+const hapusKos = run(id => confirm('Hapus kos ini?') && api('/kos/'+id,'DELETE'));
+async function formKos(k){
+  const nama = prompt('Nama kos', k?k.nama:''); if(!nama) return;
+  const alamat = prompt('Alamat', k?k.alamat:''); if(!alamat) return;
+  const harga = prompt('Harga per bulan', k?k.harga:''); if(!harga) return;
+  const kamar = prompt('Kamar tersedia', k?k.kamar_tersedia:'1');
+  const tipe = prompt('Tipe (Putra/Putri/Campur)', k?k.tipe:'Campur');
+  const body = {nama, alamat, harga:+harga, kamar_tersedia:+kamar, tipe};
+  try{ k ? await api('/kos/'+k.id,'PUT',body) : await api('/kos','POST',body); toast('Tersimpan'); render(); }catch(e){ toast(e.message); }
+}
+async function editKos(id){ formKos(await api('/kos/'+id)); }
+if(u) render().catch(e => main.innerHTML = '<p class="panel">'+esc(e.message)+'</p>');
+</script></body></html>

@@ -1,0 +1,19 @@
+{
+  "users": {
+    "1": {"nama": "Andi Pratama", "email": "andi@email.com", "password": "andi123", "nomor_telepon": "081234567890", "role": "user"},
+    "2": {"nama": "Bu Slamet", "email": "slamet@email.com", "password": "slamet123", "nomor_telepon": "081298765432", "role": "owner"}
+  },
+  "kos": {
+    "1": {"owner_id": 2, "nama": "Kos Slamet", "alamat": "Jl. Telkom No. 10, Purwokerto", "deskripsi": "Kos nyaman dekat kampus, lingkungan tenang.", "harga": 750000, "tipe": "Putra", "fasilitas": ["WiFi", "Kasur", "Lemari", "Kamar mandi dalam"], "kamar_tersedia": 5},
+    "2": {"owner_id": 2, "nama": "Kos Melati", "alamat": "Jl. Gerilya No. 22, Purwokerto", "deskripsi": "Kos putri bersih dengan dapur bersama.", "harga": 900000, "tipe": "Putri", "fasilitas": ["WiFi", "AC", "Dapur bersama"], "kamar_tersedia": 3}
+  },
+  "bookings": {
+    "1": {"user_id": 1, "kos_id": 1, "tanggal_sewa": "2026-12-15", "durasi": 6, "total": 4500000, "status": "menunggu"}
+  },
+  "payments": {
+    "1": {"booking_id": 1, "user_id": 1, "metode_pembayaran": "Transfer", "status_pembayaran": "belum dibayar"}
+  },
+  "chats": {
+    "1": {"sender_id": 1, "receiver_id": 2, "kos_id": 1, "pesan": "Apakah kamar tersedia?", "dibaca": false}
+  }
+}

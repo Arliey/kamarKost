@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KamarKost - Temukan Kos Impianmu</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="nav" id="nav"></header>
+<section class="hero"><div class="container">
+  <h1 style="font-size:2.2rem">Temukan Kos Impianmu!</h1>
+  <p>Cari, bandingkan, dan pesan kos sesuai lokasi, fasilitas, dan anggaranmu.</p>
+  <div class="search" id="cari">
+    <input id="q" placeholder="Cari lokasi atau nama kos...">
+    <select id="tipe"><option value="">Semua tipe</option><option>Putra</option><option>Putri</option><option>Campur</option></select>
+    <select id="harga"><option value="">Semua harga</option><option value="600000">≤ Rp 600.000</option><option value="800000">≤ Rp 800.000</option><option value="1000000">≤ Rp 1.000.000</option></select>
+    <button class="btn secondary" id="btnCari">Cari Kos</button>
+  </div></div></section>
+<main class="container"><h2 style="margin-top:28px">Daftar Kos</h2><div class="muted" id="info"></div><div class="grid" id="list"></div></main>
+<footer>© 2026 KamarKost - Tugas Komputasi Awan dan Terdistribusi</footer>
+<script src="app.js"></script>
+<script>
+async function cari(){
+  const p = new URLSearchParams();
+  if(q.value) p.set('q', q.value); if(tipe.value) p.set('tipe', tipe.value); if(harga.value) p.set('max_harga', harga.value);
+  try{
+    const data = await api('/kos?' + p);
+    info.textContent = data.length + ' kos ditemukan';
+    list.innerHTML = data.map(kosCard).join('') || '<p class="muted">Tidak ada kos yang cocok.</p>';
+  }catch(e){ info.textContent = 'Gagal memuat data: ' + e.message + ' (pastikan backend berjalan).'; }
+}
+btnCari.onclick = cari; q.onkeydown = e => { if(e.key==='Enter') cari(); }; cari();
+</script></body></html>

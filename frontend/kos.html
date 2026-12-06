@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detail Kos - KamarKost</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="nav" id="nav"></header>
+<main class="container"><div id="detail"></div></main>
+<script src="app.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get('id');
+let kos;
+async function load(){
+  try{ kos = await api('/kos/' + id); }catch(e){ detail.innerHTML = '<p class="panel">'+esc(e.message)+'</p>'; return; }
+  const u = session.user;
+  detail.innerHTML = `<div class="cols"><div>
+    <div class="panel"><div class="card" style="border:0"><div class="photo" style="height:220px">Foto kos</div></div>
+      <h1 style="margin-top:14px">${esc(kos.nama)}</h1><div class="muted">${esc(kos.alamat)} • Pemilik: ${esc(kos.pemilik)}</div>
+      <p><span class="badge">${esc(kos.tipe)}</span> <span class="badge ${kos.kamar_tersedia?'':'bad'}">${kos.kamar_tersedia?kos.kamar_tersedia+' kamar tersedia':'Penuh'}</span></p>
+      <p>${esc(kos.deskripsi)}</p><h3>Fasilitas</h3><p>${(kos.fasilitas||[]).map(f=>'<span class="badge">'+esc(f)+'</span>').join(' ')}</p></div>
+    <div class="panel" id="chatBox"></div></div>
+    <div><div class="panel"><div class="price" style="font-size:1.5rem">${rupiah(kos.harga)}<span class="muted" style="font-weight:400;font-size:.9rem">/bulan</span></div>
+      <div id="bookForm"></div></div></div></div>`;
+  renderBook(); renderChat();
+}
+function renderBook(){
+  const u = session.user, el = document.getElementById('bookForm');
+  if(!u){ el.innerHTML = '<p class="muted">Login untuk memesan kamar.</p><a class="btn" href="auth.html">Login</a>'; return; }
+  if(u.role !== 'user'){ el.innerHTML = '<p class="muted">Akun pemilik tidak dapat memesan.</p>'; return; }
+  el.innerHTML = `<label>Tanggal mulai sewa</label><input type="date" id="tgl">
+    <label>Durasi (bulan)</label><input type="number" id="dur" min="1" value="1">
+    <p>Total: <b id="tot">${rupiah(kos.harga)}</b></p>
+    <button class="btn" style="width:100%" id="btnBook" ${kos.kamar_tersedia?'':'disabled'}>Booking Sekarang</button>`;
+  dur.oninput = () => tot.textContent = rupiah(kos.harga * (dur.value||0));
+  btnBook.onclick = async () => { try{
+    const b = await api('/bookings','POST',{kos_id:kos.id,tanggal_sewa:tgl.value,durasi:+dur.value});
+    toast('Booking berhasil! Lanjutkan pembayaran di halaman Booking Saya.'); setTimeout(()=>location.href='dashboard.html',1200);
+  }catch(e){ toast(e.message); } };
+}
+async function renderChat(){
+  const u = session.user, box = document.getElementById('chatBox');
+  if(!u){ box.innerHTML = '<h3>Chat Pemilik Kos</h3><p class="muted">Login untuk bertanya kepada pemilik.</p>'; return; }
+  const msgs = await api('/chats?kos_id=' + kos.id).catch(()=>[]);
+  box.innerHTML = `<h3>Chat Pemilik Kos</h3><div class="chat">${msgs.map(m=>`<div class="msg ${m.sender_id===u.id?'me':''}"><small class="muted">${esc(m.pengirim)}</small><br>${esc(m.pesan)}</div>`).join('')||'<span class="muted">Belum ada pesan.</span>'}</div>
+    <div class="row"><input id="pesan" placeholder="Tulis pesan..."><button class="btn" style="flex:0" id="kirim">Kirim</button></div>`;
+  kirim.onclick = async () => { if(!pesan.value) return; try{ await api('/chats','POST',{kos_id:kos.id,pesan:pesan.value}); renderChat(); }catch(e){ toast(e.message); } };
+}
+load();
+</script></body></html>

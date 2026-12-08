@@ -19,6 +19,10 @@ cd frontend
 python -m http.server 8000
 ```
 
+## Deploy front-end ke Vercel
+
+Import repositori ke Vercel, Framework Preset: **Other**, tanpa build command (`vercel.json` sudah mengarahkan output ke folder `frontend`). Tanpa back-end, halaman daftar kos memakai data contoh (mode demo); halaman `profil.html` memuat profil anggota kelompok.
+
 Jika back-end berada di alamat lain (mis. server EC2), set sebelum memuat `app.js`:
 `<script>window.API_BASE = 'http://IP-SERVER:5000'</script>`
 

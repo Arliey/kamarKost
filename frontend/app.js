@@ -7,10 +7,31 @@ const session = {
   set(t,u){localStorage.setItem('kk_token',t);localStorage.setItem('kk_user',JSON.stringify(u))},
   clear(){localStorage.removeItem('kk_token');localStorage.removeItem('kk_user')}
 };
+// Data contoh dipakai hanya bila backend tidak terjangkau (mis. front-end saja yang di-deploy di Vercel).
+const DEMO_KOS = [
+  {id:1, owner_id:2, pemilik:'Bu Slamet', nama:'Kos Slamet', alamat:'Jl. Telkom No. 10, Purwokerto', deskripsi:'Kos nyaman dekat kampus, lingkungan tenang.', harga:750000, tipe:'Putra', fasilitas:['WiFi','Kasur','Lemari','Kamar mandi dalam'], kamar_tersedia:5},
+  {id:2, owner_id:2, pemilik:'Bu Slamet', nama:'Kos Melati', alamat:'Jl. Gerilya No. 22, Purwokerto', deskripsi:'Kos putri bersih dengan dapur bersama.', harga:900000, tipe:'Putri', fasilitas:['WiFi','AC','Dapur bersama'], kamar_tersedia:3}
+];
+function demoResponse(path){
+  const [pth, qs] = path.split('?'); const p = new URLSearchParams(qs || '');
+  let m = pth.match(/^\/kos\/(\d+)$/);
+  if(m){ const k = DEMO_KOS.find(x => x.id === +m[1]); if(k) return k; }
+  if(pth === '/kos'){
+    const q = (p.get('q') || '').toLowerCase(), tipe = p.get('tipe'), max = +p.get('max_harga') || Infinity;
+    return DEMO_KOS.filter(k => (!q || (k.nama + ' ' + k.alamat).toLowerCase().includes(q)) && (!tipe || k.tipe === tipe) && k.harga <= max);
+  }
+  return null;
+}
 async function api(path, method='GET', body){
   const headers = {'Content-Type':'application/json'};
   if(session.token) headers['Authorization'] = 'Bearer ' + session.token;
-  const res = await fetch(API_BASE + '/api' + path, {method, headers, body: body ? JSON.stringify(body) : undefined});
+  let res;
+  try{ res = await fetch(API_BASE + '/api' + path, {method, headers, body: body ? JSON.stringify(body) : undefined}); }
+  catch(err){
+    const demo = method === 'GET' ? demoResponse(path) : null;
+    if(demo) return demo;
+    throw new Error('Backend belum terhubung (front-end berjalan dalam mode demo).');
+  }
   const data = await res.json().catch(()=>({}));
   if(!res.ok){
     if(res.status === 401 && session.token){ session.clear(); }
@@ -29,7 +50,7 @@ function renderNav(){
   const u = session.user;
   document.getElementById('nav').innerHTML = `
     <div class="container"><a class="logo" href="index.html">Kamar<span>Kost</span></a>
-    <nav><a href="index.html">Beranda</a><a href="index.html#cari">Cari Kos</a>
+    <nav><a href="index.html">Beranda</a><a href="index.html#cari">Cari Kos</a><a href="profil.html">Tim Kami</a>
     ${u ? `<a href="dashboard.html">${u.role==='owner'?'Dashboard':'Booking Saya'}</a><a href="#" id="logout">Keluar (${esc(u.nama.split(' ')[0])})</a>`
         : `<a class="btn sm" href="auth.html">Login / Daftar</a>`}</nav></div>`;
   const lo = document.getElementById('logout');

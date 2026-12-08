@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tim Kami - KamarKost</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin:24px 0}
+.member{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 18px;text-align:center}
+.avatar{width:84px;height:84px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font:700 1.6rem 'Poppins',sans-serif;color:#fff;background:linear-gradient(135deg,var(--primary),var(--secondary))}
+.member h3{font-size:1.05rem;margin-bottom:2px}
+.member .nim{color:var(--muted);font-size:.88rem}
+.member .role{margin:10px 0 8px}
+.member p{font-size:.9rem;margin:0;color:var(--text)}
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+</style></head><body>
+<header class="nav" id="nav"></header>
+<section class="hero"><div class="container">
+  <h1 style="font-size:2.2rem">Tim Pengembang KamarKost</h1>
+  <p id="sub" style="margin:0"></p>
+</div></section>
+<main class="container">
+  <h2 style="margin-top:28px">Profil Anggota</h2>
+  <div class="team" id="team"></div>
+  <div class="panel">
+    <h3>Tentang Proyek</h3>
+    <p>KamarKost adalah aplikasi web pencarian dan pemesanan kos. Proyek ini dibuat untuk mata kuliah Komputasi Awan dan Terdistribusi, Fakultas Informatika, Universitas Telkom.</p>
+    <div class="stack"><span class="badge">HTML / CSS / JavaScript</span><span class="badge">Flask REST API</span><span class="badge">Vercel (PaaS)</span></div>
+  </div>
+</main>
+<footer>© 2026 KamarKost - Tugas Komputasi Awan dan Terdistribusi</footer>
+<script src="app.js"></script>
+<script>
+// ===== EDIT BAGIAN INI: isi data seluruh anggota kelompok =====
+const KELOMPOK = 'Rezeki Infinity', KELAS = '12-IF-03', PRODI = 'Program Studi XXX';
+const ANGGOTA = [
+  {nama:'Nama Anggota 1', nim:'1301xxxxxx', peran:'Front-end', kontribusi:'Isi kontribusi anggota 1 di sini.'},
+  {nama:'Nama Anggota 2', nim:'1301xxxxxx', peran:'Back-end',  kontribusi:'Isi kontribusi anggota 2 di sini.'},
+  {nama:'Nama Anggota 3', nim:'1301xxxxxx', peran:'Deployment', kontribusi:'Isi kontribusi anggota 3 di sini.'},
+  {nama:'Nama Anggota 4', nim:'1301xxxxxx', peran:'Dokumentasi', kontribusi:'Isi kontribusi anggota 4 di sini.'}
+];
+// ================================================================
+const inisial = n => n.split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase();
+document.getElementById('sub').textContent = `Kelompok ${KELOMPOK} • Kelas ${KELAS} • ${PRODI} • Universitas Telkom`;
+document.getElementById('team').innerHTML = ANGGOTA.map(a => `<div class="member">
+  <div class="avatar">${esc(inisial(a.nama))}</div>
+  <h3>${esc(a.nama)}</h3><div class="nim">${esc(a.nim)}</div>
+  <div class="role"><span class="badge">${esc(a.peran)}</span></div>
+  <p>${esc(a.kontribusi)}</p></div>`).join('');
+</script></body></html>

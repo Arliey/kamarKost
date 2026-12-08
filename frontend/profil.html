@@ -29,15 +29,13 @@
 <footer>© 2026 KamarKost - Tugas Komputasi Awan dan Terdistribusi</footer>
 <script src="app.js"></script>
 <script>
-// ===== EDIT BAGIAN INI: isi data seluruh anggota kelompok =====
-const KELOMPOK = 'Rezeki Infinity', KELAS = '12-IF-03', PRODI = 'Program Studi XXX';
+const KELOMPOK = 'Rezeki Infinity', KELAS = '12-IF-03', PRODI = 'Program Studi Teknik Informatika';
 const ANGGOTA = [
-  {nama:'Nama Anggota 1', nim:'1301xxxxxx', peran:'Front-end', kontribusi:'Isi kontribusi anggota 1 di sini.'},
-  {nama:'Nama Anggota 2', nim:'1301xxxxxx', peran:'Back-end',  kontribusi:'Isi kontribusi anggota 2 di sini.'},
-  {nama:'Nama Anggota 3', nim:'1301xxxxxx', peran:'Deployment', kontribusi:'Isi kontribusi anggota 3 di sini.'},
-  {nama:'Nama Anggota 4', nim:'1301xxxxxx', peran:'Dokumentasi', kontribusi:'Isi kontribusi anggota 4 di sini.'}
+  {nama:'Muhammad Ilham Syahid', nim:'103112400155'},
+  {nama:'Nashir Khoirul Huda', nim:'103112400168'},
+  {nama:'Khoirul Addifa', nim:'103112400172'},
+  {nama:'Arliey Januar Arrohman Putra Mazzimo', nim:'103112400190'}
 ];
-// ================================================================
 const inisial = n => n.split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase();
 document.getElementById('sub').textContent = `Kelompok ${KELOMPOK} • Kelas ${KELAS} • ${PRODI} • Universitas Telkom`;
 document.getElementById('team').innerHTML = ANGGOTA.map(a => `<div class="member">
